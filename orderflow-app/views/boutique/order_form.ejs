@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Commande du <%= deliveryDate %> - Boutique - Orderflow</title>
+  <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body>
+  <%- include('../partials/header') %>
+  <div class="container">
+    <h1>Commande pour le <%= deliveryDate %></h1>
+    <% if (!editable) { %>
+      <p><strong>La commande est verrouillée ou le délai de saisie est dépassé.</strong></p>
+    <% } %>
+    <% if (editable) { %>
+      <p>Vous pouvez modifier les quantités jusqu'à 21h.</p>
+    <% } %>
+    <div class="form-group">
+      <label for="search">Rechercher un produit</label>
+      <input type="text" id="search" placeholder="Rechercher...">
+    </div>
+    <form action="/boutique/order/<%= deliveryDate %>" method="post">
+      <% categories.forEach(function(cat) { %>
+        <h2><%= cat.name %></h2>
+        <table class="product-table">
+          <thead>
+            <tr>
+              <th>Produit</th>
+              <th>Suggestion</th>
+              <th>Quantité</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% (productsByCat[cat.id] || []).forEach(function(p) { %>
+              <tr class="product-row">
+                <td class="product-name"><%= p.name %></td>
+                <td><%= suggestions[p.id] || 0 %></td>
+                <td>
+                  <% if (editable) { %>
+                    <input type="number" name="qty_<%= p.id %>" min="0" value="<%= typeof orderItems[p.id] !== 'undefined' ? orderItems[p.id] : (suggestions[p.id] || 0) %>">
+                  <% } else { %>
+                    <%= orderItems[p.id] || 0 %>
+                  <% } %>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      <% }); %>
+      <% if (editable) { %>
+        <button type="submit" class="button">Enregistrer ma commande</button>
+      <% } %>
+    </form>
+  </div>
+  <script>
+    // Filtre de recherche instantané
+    document.getElementById('search').addEventListener('input', function (e) {
+      var term = e.target.value.toLowerCase();
+      document.querySelectorAll('.product-row').forEach(function (row) {
+        var name = row.querySelector('.product-name').innerText.toLowerCase();
+        row.style.display = name.includes(term) ? '' : 'none';
+      });
+    });
+  </script>
+</body>
+</html>

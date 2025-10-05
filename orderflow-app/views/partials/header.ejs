@@ -1,0 +1,17 @@
+<header>
+  <div class="logo">Orderflow</div>
+  <nav>
+    <% if (!currentUser) { %>
+      <a href="/login">Connexion</a>
+    <% } else { %>
+      <% if (currentUser.role === 'admin') { %>
+        <a href="/admin">Admin</a>
+      <% } else if (currentUser.role === 'labo') { %>
+        <a href="/labo">Labo</a>
+      <% } else if (currentUser.role === 'boutique') { %>
+        <a href="/boutique">Boutique</a>
+      <% } %>
+      <a href="/logout">Déconnexion</a>
+    <% } %>
+  </nav>
+</header>
